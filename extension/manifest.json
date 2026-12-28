@@ -3,6 +3,7 @@
   "name": "Maskeroo",
   "version": "0.1.0",
   "description": "Hide private details before you ask AI, and put them back in the answer.",
+  "homepage_url": "https://maskeroo.com",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "sidePanel"],
   "background": { "service_worker": "background.js" },

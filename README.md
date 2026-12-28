@@ -1,5 +1,7 @@
 # Maskeroo
 
+Public site: [https://maskeroo.com](https://maskeroo.com)
+
 Maskeroo hides private details in text before you ask an AI, then restores those details in the answer on your device.
 
 It runs as a website and as a Chrome extension. The website cannot read another site, so you paste the prompt and the answer yourself. The extension can check a supported AI chat as you paste, type, or send, and it can restore the latest answer in Maskeroo's own panel.
@@ -31,6 +33,8 @@ npm start
 
 Then visit `http://127.0.0.1:4173`.
 
+The public website is the files in `dist/web`.
+
 ## Load the extension
 
 1. Run `npm test`.
@@ -47,7 +51,7 @@ The extension runs on ChatGPT, Claude, Gemini, Microsoft Copilot, Bing Chat, Per
 
 ## Privacy
 
-Read [web/privacy.html](web/privacy.html). The extension reads chat text on the listed sites, keeps the label map in Chrome session storage, and keeps the always-hide word list in local storage. It does not send that text to Maskeroo.
+Read [https://maskeroo.com/privacy.html](https://maskeroo.com/privacy.html) or [web/privacy.html](web/privacy.html). The extension reads chat text on the listed sites, keeps the label map in Chrome session storage, and keeps the always-hide word list in local storage. It does not send that text to Maskeroo.
 
 ## License
 

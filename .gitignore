@@ -1,2 +1,9 @@
 node_modules/
 dist/
+Maskeroo-proposal.md
+.env
+.env.*
+*.log
+*.zip
+Thumbs.db
+.DS_Store

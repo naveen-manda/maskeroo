@@ -51,7 +51,9 @@ Declare these as handled locally, not sold, and not used for ads or credit:
 
 Remote code: No. The model and WebAssembly runtime ship inside the package.
 
-Privacy policy URL: use the public `privacy.html` URL after the site is hosted.
+Homepage URL: `https://maskeroo.com`
+
+Privacy policy URL: `https://maskeroo.com/privacy.html`
 
 ## Graphic assets still needed at submit time
 

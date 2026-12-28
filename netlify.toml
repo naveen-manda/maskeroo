@@ -1,0 +1,21 @@
+[build]
+  command = "npm test"
+  publish = "dist/web"
+
+[[redirects]]
+  from = "https://www.maskeroo.com/*"
+  to = "https://maskeroo.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.maskeroo.com/*"
+  to = "https://maskeroo.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://maskeroo.com/*"
+  to = "https://maskeroo.com/:splat"
+  status = 301
+  force = true

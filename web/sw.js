@@ -1,6 +1,6 @@
 // Network first, cached copy when offline. Only this site's own files are cached.
 // The model is large and only changes with its version, so its cached copy is used first.
-const CACHE = 'maskeroo-v17';
+const CACHE = 'maskeroo-v18';
 const MODEL = 'maskeroo-model-MODEL_VERSION'; // filled in by the build
 const FILES = ['./', 'privacy.html', 'terms.html', 'licenses.html', 'main.js', 'model-worker.js', 'styles.css', 'manifest.webmanifest', 'icon.svg', 'mark.svg', 'icon-48.png', 'icon-192.png', 'fonts/geist.woff2', 'fonts/geist-mono.woff2'];
 const MODEL_FILES = ['model/ort.js', 'model/weights.js'];

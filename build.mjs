@@ -126,7 +126,7 @@ const common = { bundle: true, target: 'chrome116', charset: 'utf8', loader: { '
 
 await build({ ...common, entryPoints: ['web/main.ts', 'web/model-worker.ts'], outdir: 'dist/web', format: 'iife', target: 'es2022' });
 assets('dist/web', 'web/site.css', [48, 192, 512]);
-for (const f of ['index.html', 'privacy.html', 'terms.html', 'licenses.html', 'manifest.webmanifest', 'robots.txt']) cpSync(`web/${f}`, `dist/web/${f}`);
+for (const f of ['index.html', 'privacy.html', 'terms.html', 'licenses.html', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', '_headers', '_redirects']) cpSync(`web/${f}`, `dist/web/${f}`);
 cpSync('web/vids', 'dist/web/vids', { recursive: true });
 writeFileSync('dist/web/sw.js', readFileSync('web/sw.js', 'utf8').replace('MODEL_VERSION', weightsVersion));
 await model('dist/web');

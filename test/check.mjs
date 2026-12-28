@@ -181,6 +181,26 @@ test('privacy and terms name a contact and describe extension storage', () => {
   assert.match(privacy, /chrome\.storage\.session|Chrome session storage/);
   assert.match(privacy, /Limited Use/);
   assert.match(privacy, /Start checking/);
+  assert.match(privacy, /https:\/\/maskeroo\.com\//);
+});
+
+test('the public site names maskeroo.com', () => {
+  const pages = {
+    'index.html': 'https://maskeroo.com/',
+    'privacy.html': 'https://maskeroo.com/privacy.html',
+    'terms.html': 'https://maskeroo.com/terms.html',
+    'licenses.html': 'https://maskeroo.com/licenses.html',
+  };
+  for (const [file, url] of Object.entries(pages)) {
+    const html = readFileSync(`dist/web/${file}`, 'utf8');
+    assert.match(html, new RegExp(`rel="canonical" href="${url}"`));
+  }
+  const robots = readFileSync('dist/web/robots.txt', 'utf8');
+  const sitemap = readFileSync('dist/web/sitemap.xml', 'utf8');
+  assert.match(robots, /Sitemap: https:\/\/maskeroo\.com\/sitemap\.xml/);
+  for (const url of Object.values(pages)) assert.match(sitemap, new RegExp(url.replaceAll('.', '\\.')));
+  const manifest = JSON.parse(readFileSync('dist/extension/manifest.json', 'utf8'));
+  assert.equal(manifest.homepage_url, 'https://maskeroo.com');
 });
 
 test('neither the page nor the extension may open a connection', () => {
