@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- connect-src 'none': the page cannot send text anywhere. The model runs here, in a blob worker. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Maskeroo: hide private details before you ask AI</title>
+  <meta name="description" content="Hide names, emails, keys and numbers before you paste into AI, then put them back in the answer.">
+  <meta property="og:title" content="Maskeroo: hide private details before you ask AI">
+  <meta property="og:description" content="Hide names, emails, keys and numbers before you paste into AI, then put them back in the answer.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="logo" href="./"><span class="brand" aria-hidden="true">[M]</span>Maskeroo</a>
+    <div class="header-end">
+      <nav><a href="#how">How it works</a><a href="#catches">What it catches</a></nav>
+      <a class="btn" href="#extension">Get the extension</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Hide private details before you ask AI.</h1>
+      <p>Your text stays on this device.</p>
+    </div>
+
+    <section class="tool" aria-label="Hide and restore">
+      <div class="tabs" role="tablist" aria-label="Step">
+        <button type="button" role="tab" id="tab-hide" aria-controls="view-hide" aria-selected="true">Hide details</button>
+        <button type="button" role="tab" id="tab-restore" aria-controls="view-restore" aria-selected="false" tabindex="-1">Restore the answer</button>
+      </div>
+
+      <div id="view-hide" role="tabpanel" aria-labelledby="tab-hide">
+        <div class="panes">
+          <div class="pane">
+            <div class="pane-head">
+              <label for="input">Raw prompt</label>
+              <span class="pane-actions">
+                <span class="metric" id="detected"></span>
+                <button type="button" class="link" id="hide-selection" hidden>Hide selection</button>
+                <button type="button" class="link" id="clear">Clear</button>
+              </span>
+            </div>
+            <div class="editor">
+              <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+              <textarea id="input" spellcheck="false" placeholder="Paste or type your text"></textarea>
+            </div>
+            <div class="pane-foot">
+              <button type="button" class="btn" id="hide-all">Hide all</button>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="pane-head">
+              <h2 id="safe-label">Safe output</h2>
+              <span class="metric" id="latency"></span>
+            </div>
+            <div class="output" id="safe" role="region" aria-labelledby="safe-label" tabindex="0"></div>
+            <div class="pane-foot end">
+              <button type="button" class="btn primary" id="copy">Copy safe text</button>
+            </div>
+          </div>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </div>
+
+      <div id="view-restore" role="tabpanel" aria-labelledby="tab-restore" hidden>
+        <div class="panes">
+          <div class="pane">
+            <div class="pane-head">
+              <label for="answer">The AI's answer</label>
+              <span class="pane-actions"><button type="button" class="link" id="clear-answer">Clear</button></span>
+            </div>
+            <textarea class="plain" id="answer" spellcheck="false"></textarea>
+            <div class="pane-foot">
+              <label class="check"><input type="checkbox" id="secrets"> Also restore passwords and keys</label>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="pane-head"><h2 id="restored-label">With your details</h2></div>
+            <div class="output" id="restored" role="region" aria-labelledby="restored-label" tabindex="0"></div>
+            <div class="pane-foot end">
+              <button type="button" class="btn primary" id="copy-restored">Copy answer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="below">
+      <div id="found"></div>
+      <details id="words-box">
+        <summary>Words to always hide</summary>
+        <label for="words">One per line, such as client or project names. Saved in this browser only.</label>
+        <textarea id="words" spellcheck="false"></textarea>
+      </details>
+    </div>
+
+    <section class="block" id="how">
+      <h2>One round trip</h2>
+      <p class="lead">The AI gets labels in place of what was found. The real details go back in on your device.</p>
+      <dl class="trip">
+        <div><dt>You paste</dt><dd id="trip-paste"></dd></div>
+        <div><dt>The AI answers</dt><dd id="trip-answer"></dd></div>
+        <div><dt>You get back</dt><dd id="trip-back"></dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="extension">
+      <h2>In your AI chat</h2>
+      <p class="lead">On ChatGPT, Claude, Gemini and other major AI chats, the extension checks what you paste, type, or send. After the AI answers, Restore puts your details back with one click. On first use it asks before it reads the chat.</p>
+      <div class="clips">
+        <figure>
+          <video autoplay muted loop playsinline preload="metadata" aria-label="Pasting a prompt into ChatGPT. Maskeroo lists the private details, then hides them before the message is sent.">
+            <source src="vids/paste.mp4" type="video/mp4">
+          </video>
+          <figcaption>You paste as usual. Private details are listed, then hidden before ChatGPT sees them.</figcaption>
+        </figure>
+        <figure>
+          <video autoplay muted loop playsinline preload="metadata" aria-label="ChatGPT answers with labels. The Maskeroo side panel restores the real names and numbers.">
+            <source src="vids/restore.mp4" type="video/mp4">
+          </video>
+          <figcaption>ChatGPT answers with labels. Restore puts the real names and numbers back on this device.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block" id="catches">
+      <h2>What it catches and misses</h2>
+      <p class="lead">Eight groups. Paste your own text in the box above to see what is found.</p>
+      <table>
+        <thead><tr><th>Type</th><th>Method</th><th>Looks for</th><th>Can be missed</th></tr></thead>
+        <tbody>
+          <tr><td>People and companies</td><td>Local model</td><td>Names, companies, hospitals, schools</td><td>Rare names and short brand names</td></tr>
+          <tr><td>Contact and place</td><td>Rules</td><td>Email, phone, street, postcode, GPS</td><td>Directions with no street number</td></tr>
+          <tr><td>National ID</td><td>Checksums</td><td>SSN, NINO, NHS, Aadhaar, PAN, CPF, NRIC, personnummer, RRN</td><td>Unlabeled numbers with no check digit</td></tr>
+          <tr><td>Money and crypto</td><td>Checksums</td><td>Cards, IBAN, SWIFT, UPI IDs, bank codes, wallets, seed phrases</td><td>Account numbers with no label</td></tr>
+          <tr><td>Keys and secrets</td><td>Rules</td><td>Cloud keys, API tokens, private keys, passwords</td><td>Short custom passwords</td></tr>
+          <tr><td>Links and machines</td><td>Rules</td><td>Secret links, webhooks, IPs, file paths</td><td>Internal names with no usual ending</td></tr>
+          <tr><td>Health</td><td>Rules</td><td>Codes, medicines, record numbers, ages 90+</td><td>Symptoms in everyday words</td></tr>
+          <tr><td>Vehicles and devices</td><td>Checksums</td><td>VIN, plates, IMEI, SIM IDs, serial numbers</td><td>Unlabeled asset tags</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Images and files are not read yet.</p>
+    </section>
+
+    <section class="block local">
+      <h2>Check that text stays here</h2>
+      <div>
+        <p>This page has a security rule that blocks it from opening any connection:</p>
+        <p class="rule"><code>connect-src 'none'</code></p>
+        <p>The model that reads names comes with the page, about 23 MB the first time, and runs on your device.</p>
+        <ol>
+          <li>Open your browser's developer tools and choose Network.</li>
+          <li>Paste something into the box at the top.</li>
+          <li>No new request appears. It also works with your internet off.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span class="logo"><span class="brand" aria-hidden="true">[M]</span>Maskeroo</span>
+    <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="licenses.html">Licenses</a></nav>
+  </footer>
+</body>
+</html>

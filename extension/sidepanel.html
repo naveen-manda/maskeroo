@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maskeroo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="sidepanel.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="brand-row"><span class="brand" aria-hidden="true">[M]</span> Maskeroo</p>
+    <div id="consent">
+      <p>Maskeroo reads the text you paste or type in this chat, and the latest AI answer, so it can hide private details and restore them here. That text stays in this browser. It is not sent to Maskeroo.</p>
+      <button type="button" class="btn primary" id="start">Start checking</button>
+    </div>
+    <label class="check"><input type="checkbox" id="enabled" checked> Check this chat as you type</label>
+    <div class="pane">
+      <div class="pane-head">
+        <h2>Answer with your details</h2>
+        <button type="button" class="btn" id="copy" disabled>Copy answer</button>
+      </div>
+      <div class="box" id="restored" tabindex="0"></div>
+      <label class="check"><input type="checkbox" id="secrets"> Also restore passwords and keys</label>
+    </div>
+
+    <h2>Hidden in this chat</h2>
+    <div id="hidden"></div>
+
+    <details>
+      <summary>Restore text you copied</summary>
+      <label for="answer">Use this if the chat answer was not read. Paste it here.</label>
+      <textarea class="box" id="answer" spellcheck="false"></textarea>
+    </details>
+
+    <details>
+      <summary>Words to always hide</summary>
+      <label for="words">One per line: client names, project names.</label>
+      <textarea class="box" id="words" spellcheck="false"></textarea>
+    </details>
+  </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+/* Only source of color, space and type values. See DESIGN.md. */
+:root, :host {
+  --bg: #FAFAFA; --surface: #FFFFFF; --surface-elevated: rgba(255, 255, 255, 0.88);
+  --surface-subtle: #F4F4F5; --line: #E4E4E7; --control-line: #71717A;
+  --muted: #71717A; --text-secondary: #52525B; --text: #09090B;
+  --action: #18181B; --on-action: #FAFAFA; --focus: #2563EB;
+
+  --pii-secret-text: #DC2626; --pii-secret-bg: rgba(239, 68, 68, 0.10); --pii-secret-border: rgba(239, 68, 68, 0.25);
+  --pii-identity-text: #B45309; --pii-identity-bg: rgba(245, 158, 11, 0.10); --pii-identity-border: rgba(245, 158, 11, 0.25);
+  --pii-org-text: #2563EB; --pii-org-bg: rgba(59, 130, 246, 0.10); --pii-org-border: rgba(59, 130, 246, 0.25);
+  --ok: #047857; --danger: var(--pii-secret-text);
+
+  /* Old names still used below the hero and in the extension. */
+  --mark: var(--pii-identity-bg); --on-mark: var(--text);
+  --tape: var(--surface-subtle); --on-tape: var(--text);
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px; --s24: 96px; --s30: 120px;
+  --r-token: 4px; --r-control: 6px; --r-panel: 8px;
+  --float: 0 12px 32px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --sans: 'Geist', 'Maskeroo Sans', system-ui, sans-serif;
+  --mono: 'Geist Mono', 'Maskeroo Mono', ui-monospace, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #09090B; --surface: #121214; --surface-elevated: rgba(24, 24, 27, 0.88);
+    --surface-subtle: #18181B; --line: #27272A; --control-line: #71717A;
+    --muted: #93939C; --text-secondary: #A1A1AA; --text: #FAFAFA;
+    --action: #FAFAFA; --on-action: #09090B; --focus: #5E6AD2;
+
+    --pii-secret-text: #F87171; --pii-secret-bg: rgba(239, 68, 68, 0.12); --pii-secret-border: rgba(239, 68, 68, 0.28);
+    --pii-identity-text: #FBBF24; --pii-identity-bg: rgba(245, 158, 11, 0.12); --pii-identity-border: rgba(245, 158, 11, 0.28);
+    --pii-org-text: #60A5FA; --pii-org-bg: rgba(59, 130, 246, 0.12); --pii-org-border: rgba(59, 130, 246, 0.28);
+    --ok: #34D399;
+  }
+}

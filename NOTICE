@@ -1,0 +1,18 @@
+Maskeroo
+Copyright 2026 Maskeroo contributors
+
+This product includes the following third-party work.
+
+Geist and Geist Mono
+Copyright 2023 Vercel, in collaboration with basement.studio
+SIL Open Font License 1.1
+See assets/fonts/LICENSE.txt
+
+Name model from newmean-ai
+Apache License 2.0
+See assets/model/LICENSE and assets/model/NOTICE
+
+ONNX Runtime Web
+Copyright Microsoft Corporation
+MIT License
+See packages/model/vendor/LICENSE

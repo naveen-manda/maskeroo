@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Privacy: Maskeroo</title>
+  <meta name="description" content="How Maskeroo handles text, storage, and site requests.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="wrap">
+    <a class="logo" href="./"><span class="brand" aria-hidden="true">[M]</span>Maskeroo</a>
+    <div class="header-end">
+      <nav><a href="./#how">How it works</a><a href="./#catches">What it catches</a></nav>
+      <a class="btn" href="./#extension">Get the extension</a>
+    </div>
+  </header>
+
+  <main class="wrap legal">
+    <h1>Privacy</h1>
+    <p class="updated">Updated 28 December 2026. This notice covers the Maskeroo website and the Chrome extension.</p>
+
+    <h2>What Maskeroo does with your text</h2>
+    <p>Maskeroo reads the text you paste or type, marks private details, and puts those details back into an AI answer on this device. The website and the extension are built so they cannot open a network connection while they do that work. The security rule is <code>connect-src 'none'</code>.</p>
+    <p>On this website, you paste the AI answer to restore it. The label map stays in page memory until you close the page. It is not written to website storage.</p>
+    <p>The extension runs only on the AI chat sites named in its manifest. After you choose <strong>Start checking</strong>, it reads the draft as you paste, type, or send, and it reads the latest answer so it can restore labels. Restored text stays in Maskeroo's own panel. It is not written back into the chat page. The draft and the answer are not sent to Maskeroo.</p>
+    <p>Until you choose <strong>Start checking</strong>, the extension does not read the chat draft or the answer.</p>
+
+    <h2>What stays in this browser</h2>
+    <p>If you add words to always hide, those words are saved in this browser only, under the name <code>words</code>. On the website, clear that box or clear this site’s data to remove them. In the extension, clear the side-panel box or remove the extension.</p>
+    <p>The extension also stores whether checking is on, and whether you have agreed to checking, in Chrome local storage.</p>
+    <p>For each chat, the extension stores the label map in Chrome session storage so Restore can put the original values back after a reload. That map can include names, contact details, account numbers, health details, and secrets that were hidden. It stays in this browser session. It is not sent to Maskeroo.</p>
+    <p>After the first visit, the browser may keep a copy of the page files and the name model so the website can open again with the internet off. That cache holds the site itself. It does not hold the prompts you paste.</p>
+
+    <h2>What a host can see</h2>
+    <p>Opening the site downloads the page, fonts, videos, and model from wherever the site is hosted. The host, and any network between you and the host, can see ordinary request details such as IP address, browser type, and which files were asked for. Those requests do not include the text you later paste into the tool.</p>
+    <p>Installing the extension downloads the extension package from the Chrome Web Store. That download does not include your chat text.</p>
+    <p>This site and the extension have no account, no analytics, and no advertising code.</p>
+
+    <h2>Chrome Web Store Limited Use</h2>
+    <p>The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. Maskeroo does not use Google APIs to collect user data. Chat text handled by the extension is used only to hide private details and restore them on this device.</p>
+
+    <h2>Clipboard</h2>
+    <p>Copy safe text and Copy answer write to your clipboard when you press those buttons. You choose where to paste that text next. If you paste it into an AI chat, that service’s own terms and privacy notice apply.</p>
+
+    <h2>What the tool can miss</h2>
+    <p>Detection can miss private details. Read the safe text before you paste it into an AI. Images and files are not read yet.</p>
+
+    <h2>Your choices</h2>
+    <p>You can use the website without saving any words. You can clear the boxes on the page. You can remove saved words and the offline copy by clearing this site’s data in your browser.</p>
+    <p>In the extension, you can refuse the first check, turn checking off, clear the always-hide words, or remove the extension. Removing the extension deletes its local and session storage.</p>
+
+    <h2>Contact</h2>
+    <p>Email <a href="mailto:naveen.manda1521@gmail.com">naveen.manda1521@gmail.com</a>.</p>
+  </main>
+
+  <footer class="wrap">
+    <span class="logo"><span class="brand" aria-hidden="true">[M]</span>Maskeroo</span>
+    <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="licenses.html">Licenses</a></nav>
+  </footer>
+</body>
+</html>
