@@ -149,8 +149,8 @@ Every interactive component must implement default, hover, focus (`2px` `--focus
 ### Extension behavior
 
 - **On a supported AI chat page:** Show a small `[M]` badge in one fixed place: the top-right of the window, just below the host header. Same spot on every supported chat. Do not attach it to the host composer, send, mic, or attach buttons. Chrome asks for access to those sites when the extension is added. On first use, ask before reading the chat. Checking stays off until the person chooses **Start checking**. The badge stays visible so a missed paste or typed detail is still noticed.
-- **Nothing found:** The badge stays, idle, with no count. Do not open a panel.
-- **While typing:** Check the draft as it changes. The badge shows the count immediately. After a short pause, open the review panel without taking focus. Do not underline or restyle the host chat box.
+- **Nothing found:** The badge stays, idle, with no label. Do not open a panel.
+- **While typing:** Check the draft as it changes. When private details are found, the badge shows a small **Check** beside `[M]`. After a short pause, open the review panel without taking focus. Do not underline or restyle the host chat box.
 - **Turn off:** The side panel and the badge can turn checking off. When it is off, paste and send are not held.
 - **PII found on paste:** Pop open `PastePanel` (`360px`) above the AI chat textarea without covering the input:
   - Header: `2 private details found` + `Esc` keycap.
@@ -158,7 +158,7 @@ Every interactive component must implement default, hover, focus (`2px` `--focus
   - Footer: **Hide and paste** (`Enter` keycap, primary) and **Paste as is** (secondary).
 - **Keyboard isolation:** `Enter` hides and pastes; `Escape` cancels/dismisses. Keys act only while the panel has focus.
 - **Host isolation:** Do not restyle the host AI chat site. Overlays are the chat-box badge, the review panel, and the restore panel.
-- **Re-hydration in AI replies:** Read the latest answer on the chat page. When it contains labels, the badge offers **Restore**. One click shows the restored answer in Maskeroo's panel, with **Copy answer**. Do not write restored values into the AI site's page. The website still needs the answer pasted, because it cannot read another site.
+- **Re-hydration in AI replies:** Read the latest answer on the chat page. When it contains labels, the badge shows a small **Restore** beside `[M]`. One click shows the restored answer in Maskeroo's panel, with **Copy answer**. Do not write restored values into the AI site's page. The website still needs the answer pasted, because it cannot read another site.
 
 ### Company console
 

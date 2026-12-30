@@ -1,4 +1,5 @@
 import { Find, Vault, detect, hide, mentions, restore } from '../../packages/core';
+import { answerSelectors, isNewChatKey, shouldCarryVault, vaultKey } from './chat';
 import { count, el, foundList } from '../../packages/ui/ui';
 import tokens from '../../packages/ui/tokens.css';
 import ui from '../../packages/ui/ui.css';
@@ -31,37 +32,16 @@ h2 { font: 600 14px/20px var(--sans); margin: 0 0 var(--s2); }
 }
 .badge[hidden] { display: none !important; }
 .badge .glyph { width: 22px; height: 20px; display: block; fill: currentColor; }
-.badge .n { min-width: 1ch; font-variant-numeric: tabular-nums; color: var(--pii-secret-text); }
+.badge .n { font: 500 11px/14px var(--sans); letter-spacing: 0.01em; color: inherit; opacity: 0.78; }
 .badge.idle .n { display: none; }
-.badge.ready .n, .badge.off .n { color: inherit; }
-.badge.off .n { display: inline; opacity: 0.72; }
+.badge.check .n, .badge.ready .n, .badge.off .n { display: inline; }
+.badge.off .n { opacity: 0.72; }
 .badge:hover { opacity: 0.88; }
 .badge:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 `;
 
 const EDITABLE = 'textarea, [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]';
 const SEND = '[data-testid="send-button"], button[aria-label*="Send" i], button[aria-label*="Submit" i], button.send-button';
-const ANSWERS: Record<string, string> = {
-  'chatgpt.com': '[data-message-author-role="assistant"]',
-  'chat.openai.com': '[data-message-author-role="assistant"]',
-  'claude.ai': '.font-claude-response, .font-claude-message',
-  'gemini.google.com': 'message-content',
-  'copilot.microsoft.com': '[data-content="ai-message"], .ac-textBlock',
-  'www.bing.com': '.ac-textBlock, [data-content="ai-message"]',
-  'www.perplexity.ai': '.prose, [class*="answer"]',
-  'perplexity.ai': '.prose, [class*="answer"]',
-  'chat.deepseek.com': '.ds-markdown, .markdown-body',
-  'grok.com': '[data-testid="message"], .message-bubble',
-  'grok.x.ai': '[data-testid="message"], .message-bubble',
-  'poe.com': '[class*="Message_botMessage"], .Markdown_markdownContainer',
-  'www.meta.ai': '[data-testid="assistant-message"]',
-  'meta.ai': '[data-testid="assistant-message"]',
-  'chat.mistral.ai': '.prose, [data-message-author-role="assistant"]',
-  'chat.qwen.ai': '.markdown-body, [data-role="assistant"]',
-  'you.com': '[data-testid="youchat-answer"], .prose',
-};
-const NEW_CHAT = ['/', '/new', '/app', '/chat', '/c'];
-
 let words: string[] = [];
 let vault: Vault = {};
 let ready = false;
@@ -73,28 +53,40 @@ let closePanel: (() => void) | null = null;
 const allowed = new Set<string>(); // values the person chose to send as they are
 const pageId = crypto.randomUUID();
 let sentFromNewChat = false;
+let holding: (() => void) | null = null; // cancels the message being held
+let syncing = false;
 let key = currentKey();
 
 function currentKey() {
-  return `v:${location.host}${NEW_CHAT.includes(location.pathname) ? `:new:${pageId}` : location.pathname}`;
+  return vaultKey(location.host, location.pathname, pageId);
+}
+
+function markSent() {
+  if (isNewChatKey(key, pageId) || isNewChatKey(currentKey(), pageId)) sentFromNewChat = true;
 }
 
 async function sync() {
-  const next = currentKey();
-  // A new chat gets its address after the first message. Carry the labels across.
-  const carried = sentFromNewChat && key.endsWith(pageId) && next !== key ? vault : {};
-  key = next;
-  await chrome.runtime.sendMessage({ type: 'open' }); // wakes the background, which allows the read below
-  const [session, local] = await Promise.all([chrome.storage.session.get(key), chrome.storage.local.get(['words', 'enabled', 'consented'])]);
-  vault = { ...(session[key] as Vault | undefined), ...carried };
-  words = (local.words as string[] | undefined) ?? [];
-  consented = local.consented === true;
-  enabled = consented && local.enabled !== false;
-  if (Object.keys(carried).length) {
-    sentFromNewChat = false;
-    await chrome.storage.session.set({ [key]: vault });
+  if (syncing) return;
+  syncing = true;
+  try {
+    const next = currentKey();
+    // A new chat gets its address after the first message. Carry the labels across.
+    const carried = shouldCarryVault(sentFromNewChat, Boolean(holding), key, next, pageId) ? vault : {};
+    key = next;
+    await chrome.runtime.sendMessage({ type: 'open' }); // wakes the background, which allows the read below
+    const [session, local] = await Promise.all([chrome.storage.session.get(key), chrome.storage.local.get(['words', 'enabled', 'consented'])]);
+    vault = { ...(session[key] as Vault | undefined), ...carried };
+    words = (local.words as string[] | undefined) ?? [];
+    consented = local.consented === true;
+    enabled = consented && local.enabled !== false;
+    if (Object.keys(carried).length) {
+      sentFromNewChat = false;
+      await chrome.storage.session.set({ [key]: vault });
+    }
+    ready = true;
+  } finally {
+    syncing = false;
   }
-  ready = true;
 }
 
 // ---- The deeper check: the model, run by the background ----
@@ -308,8 +300,6 @@ async function afterPaste(box: HTMLElement, text: string, elsewhere: boolean) {
   ], performance.now() - started < 1000); // do not take the keyboard from someone who has moved on
 }
 
-let holding: (() => void) | null = null; // cancels the message being held
-
 /** Typed text is checked again on send. */
 function onSend(e: Event, box: HTMLElement) {
   if (!enabled) return;
@@ -337,7 +327,7 @@ function onSend(e: Event, box: HTMLElement) {
     return;
   }
   if (read) {
-    if (key.endsWith(pageId)) sentFromNewChat = true;
+    markSent();
     return;
   }
   stop();
@@ -380,6 +370,7 @@ async function checkThenSend(box: HTMLElement, text: string) {
 }
 
 function press(box: HTMLElement) {
+  markSent();
   const button = document.querySelector<HTMLElement>(SEND);
   if (button) button.click();
   else message(box, 'Checked', 'Press Enter again to send.');
@@ -419,8 +410,16 @@ addEventListener('click', (e) => {
 // Side panel: hand over the labels and the latest answer.
 function latestAnswer() {
   if (!consented) return '';
-  const nodes = document.querySelectorAll<HTMLElement>(ANSWERS[location.host] ?? 'x-none');
-  return nodes[nodes.length - 1]?.innerText ?? '';
+  for (const selector of answerSelectors(location.host)) {
+    const nodes = document.querySelectorAll<HTMLElement>(selector);
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const node = nodes[i];
+      if (!node.getClientRects().length) continue;
+      const text = node.innerText ?? '';
+      if (text.trim()) return text;
+    }
+  }
+  return '';
 }
 function notify() {
   chrome.runtime.sendMessage({ type: 'changed' }).catch(() => {}); // side panel may be closed
@@ -578,6 +577,10 @@ function ensureBadge() {
 
 function refreshGuide() {
   if (!chrome.runtime?.id) return;
+  if (ready && currentKey() !== key) {
+    if (!syncing) sync().then(() => { notify(); refreshGuide(); }).catch(() => {});
+    return;
+  }
   ensureBadge();
   const box = findComposer();
   if (!box || !badgeButton || !badgeCount) {
@@ -590,10 +593,11 @@ function refreshGuide() {
   const readyAnswer = enabled && !n && restoredAnswer();
   badgeButton.hidden = false;
   badgeButton.classList.toggle('idle', enabled && n === 0 && !readyAnswer);
+  badgeButton.classList.toggle('check', Boolean(n));
   badgeButton.classList.toggle('ready', Boolean(readyAnswer));
   badgeButton.classList.toggle('off', !enabled);
   badgeButton.classList.toggle('on-dark', darkSurface(document.body));
-  badgeCount.textContent = !consented ? '' : !enabled ? 'Off' : n ? String(n) : (readyAnswer ? 'Restore' : '');
+  badgeCount.textContent = !consented ? '' : !enabled ? 'Off' : n ? 'Check' : (readyAnswer ? 'Restore' : '');
   badgeButton.setAttribute('aria-label', !consented ? 'Maskeroo needs permission to check this chat' : !enabled ? 'Maskeroo is off' : n ? `${details(finds)} in this message` : readyAnswer ? 'Restore the AI answer' : 'Maskeroo is watching this chat');
   placeBadge();
   if (!consented && !asked) {
@@ -616,10 +620,11 @@ function restoredAnswer() {
   return restored !== answer ? restored : '';
 }
 
-function openRestore(box: HTMLElement) {
+function openRestore() {
   const restored = restoredAnswer();
-  if (!restored) return;
-  panel(box, 'Answer with your details', el('div', { className: 'answer' }, restored), [
+  const anchor = badgeButton ?? findComposer();
+  if (!restored || !anchor) return;
+  panel(anchor, 'Answer with your details', el('div', { className: 'answer' }, restored), [
     { label: 'Copy answer', run: () => { navigator.clipboard.writeText(restored).catch(() => {}); } },
     { label: 'Close', run: () => {} },
   ]);
@@ -627,24 +632,26 @@ function openRestore(box: HTMLElement) {
 
 function openGuide() {
   const box = findComposer();
-  if (!box) return;
   if (!consented) {
-    askConsent(box);
+    if (box) askConsent(box);
     return;
   }
   if (!enabled) {
-    panel(box, 'Maskeroo is off', el('p', { className: 'notice' }, 'Paste, typing, and send are not checked. Turn it back on here or in the side panel.'), [
+    const anchor = box ?? badgeButton;
+    if (!anchor) return;
+    panel(anchor, 'Maskeroo is off', el('p', { className: 'notice' }, 'Paste, typing, and send are not checked. Turn it back on here or in the side panel.'), [
       { label: 'Turn on', run: () => chrome.storage.local.set({ enabled: true }) },
       { label: 'Close', run: () => {} },
     ]);
     return;
   }
-  const text = textOf(box).trim();
-  const finds = draftFinds(box);
+  const finds = box ? draftFinds(box) : [];
   if (!finds.length && restoredAnswer()) {
-    openRestore(box);
+    openRestore();
     return;
   }
+  if (!box) return;
+  const text = textOf(box).trim();
   if (!text) {
     panel(box, 'Maskeroo is on', el('p', { className: 'notice' }, 'Paste or type as usual. Private details are listed here as they appear.'), [
       { label: 'Turn off', run: () => chrome.storage.local.set({ enabled: false }) },

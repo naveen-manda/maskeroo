@@ -144,5 +144,6 @@ await model('dist/extension');
 // The engine and the model runner on their own, for the tests.
 await build({ ...common, entryPoints: ['packages/core/index.ts'], outfile: 'dist/test/core.mjs', format: 'esm' });
 await build({ ...common, entryPoints: ['packages/model/engine.ts'], outfile: 'dist/test/model.mjs', format: 'esm' });
+await build({ ...common, entryPoints: ['extension/src/chat.ts'], outfile: 'dist/test/chat.mjs', format: 'esm' });
 
 console.log('Built dist/web and dist/extension');

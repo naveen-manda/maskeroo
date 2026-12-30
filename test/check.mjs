@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { detect, hide, restore } from '../dist/test/core.mjs';
+import { answerSelectors, conversationId, shouldCarryVault, vaultKey } from '../dist/test/chat.mjs';
 
 const safe = (text, words) => hide(text, detect(text, words), {}).safe;
 
@@ -145,6 +146,51 @@ test('restore handles changed labels and holds secrets back', () => {
   assert.equal(restore('[PASSWORD_1]', vault, true), 'hunter22');
 });
 
+test('a new chat keeps its labels when the site assigns an address', () => {
+  const pageId = 'page-1';
+  assert.equal(conversationId('chatgpt.com', '/'), null);
+  assert.equal(conversationId('chatgpt.com', '/g/g-abc'), null);
+  assert.equal(conversationId('chatgpt.com', '/c/abc'), 'abc');
+  assert.equal(conversationId('chatgpt.com', '/uc/abc'), 'abc');
+  assert.equal(conversationId('chatgpt.com', '/g/g-abc/c/abc'), 'abc');
+  assert.equal(conversationId('chatgpt.com', '/g/g-abc/uc/abc'), 'abc');
+  assert.equal(conversationId('claude.ai', '/new'), null);
+  assert.equal(conversationId('claude.ai', '/chat/xyz'), 'xyz');
+  assert.equal(conversationId('gemini.google.com', '/app'), null);
+  assert.equal(conversationId('gemini.google.com', '/u/1/app'), null);
+  assert.equal(conversationId('gemini.google.com', '/app/conv1'), 'conv1');
+  const fresh = vaultKey('chatgpt.com', '/', pageId);
+  const gpt = vaultKey('chatgpt.com', '/g/g-abc', pageId);
+  const assigned = vaultKey('chatgpt.com', '/c/abc', pageId);
+  const guest = vaultKey('chatgpt.com', '/uc/abc', pageId);
+  assert.notEqual(fresh, gpt);
+  assert.equal(guest, 'v:chatgpt.com:abc');
+  assert.equal(shouldCarryVault(true, false, fresh, assigned, pageId), true);
+  assert.equal(shouldCarryVault(true, false, fresh, guest, pageId), true);
+  assert.equal(shouldCarryVault(false, true, fresh, assigned, pageId), true);
+  assert.equal(shouldCarryVault(false, false, fresh, assigned, pageId), false);
+  assert.equal(shouldCarryVault(true, false, assigned, vaultKey('chatgpt.com', '/c/other', pageId), pageId), false);
+  assert.equal(shouldCarryVault(false, false, vaultKey('chatgpt.com', '/c/local-chatgpt:1', pageId), assigned, pageId), true);
+});
+
+test('ChatGPT answers are read from the current reply markup', () => {
+  const selectors = answerSelectors('chatgpt.com');
+  assert.equal(selectors[0], '[data-message-author-role="assistant"]');
+  for (const selector of [
+    '[data-message-role="assistant"]',
+    '[data-chatgpt-search-unit-key$=":assistant"]',
+    '[data-content-search-unit-key$=":assistant"]',
+  ]) assert.ok(selectors.includes(selector), selector);
+  const content = readFileSync('dist/extension/content.js', 'utf8');
+  const source = readFileSync('extension/src/content.ts', 'utf8');
+  assert.match(content, /data-message-role="assistant"/);
+  assert.match(source, /function press\(box: HTMLElement\) \{\n  markSent\(\);/);
+  assert.match(source, /if \(!finds\.length && restoredAnswer\(\)\) \{\n    openRestore\(\);/);
+  assert.match(source, /const anchor = badgeButton \?\? findComposer\(\);/);
+  assert.match(source, /n \? 'Check' : \(readyAnswer \? 'Restore' : ''\)/);
+  assert.match(content, /\(\?:c\|uc\)/);
+});
+
 test('kept values stay visible', () => {
   assert.equal(hide('a@x.com', detect('a@x.com'), {}, new Set(['a@x.com'])).safe, 'a@x.com');
 });
@@ -201,6 +247,16 @@ test('the public site names maskeroo.com', () => {
   for (const url of Object.values(pages)) assert.match(sitemap, new RegExp(url.replaceAll('.', '\\.')));
   const manifest = JSON.parse(readFileSync('dist/extension/manifest.json', 'utf8'));
   assert.equal(manifest.homepage_url, 'https://maskeroo.com');
+});
+
+test('the site links to GitHub', () => {
+  for (const file of ['index.html', 'privacy.html', 'terms.html', 'licenses.html']) {
+    const html = readFileSync(`dist/web/${file}`, 'utf8');
+    assert.match(html, /href="https:\/\/github\.com\/naveen-manda\/maskeroo"/);
+    assert.doesNotMatch(html, /data-stars|api\.github\.com/);
+  }
+  const script = readFileSync('dist/web/main.js', 'utf8');
+  assert.doesNotMatch(script, /api\.github\.com|github\.com\/naveen-manda\/maskeroo/);
 });
 
 test('neither the page nor the extension may open a connection', () => {
